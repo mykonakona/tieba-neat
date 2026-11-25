@@ -289,7 +289,8 @@ test('post page: turning wide off keeps the nav but drops wide-only layout', (t)
 
   const css = env.doc.getElementById('tn-style').textContent;
   assert.doesNotMatch(css, /--tn-content:/, 'wide-only variables are gone');
-  assert.doesNotMatch(css, /display\s*:\s*contents/i);
+  assert.ok(!cssRules(env).some(rule => rule.style?.display === 'contents'
+    && env.doc.querySelector(rule.selectorText)), 'post elements are not flattened');
 
   // The floating nav is a post-page feature, not part of the wide layout: it must survive the
   // switch with a usable back link and its own inline offset cleared of wide-only positioning.

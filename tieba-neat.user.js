@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         贴吧清爽宽屏 Tieba Neat
 // @namespace    tieba-neat
-// @version      0.6.10
+// @version      0.6.15
 // @description  仅适用于新版贴吧桌面布局：宽屏居中、统一背景与文字配色，隐藏广告和推荐栏目，可切换首页关注 / 推荐
 // @author       mykonakona
 // @match        *://tieba.baidu.com/*
@@ -120,11 +120,6 @@
 .top-nav-bar .tb-home { width: 34px !important; }
 .top-nav-bar .search-mid { max-width: min(800px, 55vw) !important; }
 html.tn-top-center .top-nav-bar .search-mid { transform: translateX(var(--tn-search-shift, 0px)); }
-/* Post navigation mirrors the site's floating-buttons: same icons, same transparent circular hover
-   and the same two anchors. The site's own strip is a sticky column: back sits 20px below the
-   scroller top, back-to-top at calc(100vh - 115px) on post pages. This nav is a transparent full-height fixed
-   layer whose children are absolutely positioned at those two anchors, so nothing is re-ordered
-   into one column and only the buttons themselves take pointer events. */
 #tn-post-nav { position: fixed; top: 0; bottom: 0; left: var(--tn-post-nav-left, 4px); z-index: 10; width: 40px; pointer-events: none; }
 #tn-post-nav :is(a, button) { position: absolute; left: 0; pointer-events: auto; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--cos-color-text, #50525c); text-decoration: none; cursor: pointer; transition: background-color .15s ease; }
 #tn-post-nav .tn-post-back { top: var(--tn-post-top, 80px); }
@@ -136,20 +131,11 @@ html.tn-top-center .top-nav-bar .search-mid { transform: translateX(var(--tn-sea
 #tn-post-nav :is(a, button):hover { background: rgba(0, 0, 0, .07); }
 html.tn-dark-bg #tn-post-nav :is(a, button):hover { background: rgba(255, 255, 255, .16); }
 #tn-post-nav :is(a, button):focus-visible { outline: 2px solid #4070ff; }
-/* The site's back icon is a fixed white stroke (#back_arrow_dark); it stays readable on a dark
-   background but vanishes on our light one. Tint the same symbol for both the native module buttons
-   and the post nav, so the two never diverge. Dark backgrounds keep the original white. */
-html.tn-light-bg :is(.frs-page-wrap, .home-page-wrapper, .pc-pb-box > .container) .floating-buttons .back-icon,
+html.tn-light-bg :is(.frs-page-wrap, .home-page-wrapper:where(:not(.search-page-wrapper *)), .pc-pb-box > .container) .floating-buttons .back-icon,
 html.tn-light-bg #tn-post-nav .back-icon { filter: brightness(0) opacity(.8); }
-/* The independent follow toggle copies the native button classes so it matches .follow-sign in
-   every theme; only the native sign button is hidden while unfollowed, to avoid a second follow.
-   The site spaces 签到 from 发布 with the publish button's own 20px margin-left; the new toggle sits
-   where a second button does, so it carries the same gap on its right. */
 .tn-forum-follow { cursor: pointer; margin-right: 20px; }
 .forum-operate:has(.tn-hide-native-sign) > .tn-forum-follow { margin-right: 0; }
 .tn-hide-native-sign { display: none !important; }
-/* Three native-sized actions need a little more room on narrow headers. Keep the forum name
-   inside its flex slot instead of letting its intrinsic statistics width overlap the actions. */
 @media (max-width: 900px) {
   .frs-page-wrap .head-pic-area .forum-info-wrapper:not(.single-forum-info-wrapper):has(.tn-forum-follow) { padding-inline: 12px !important; }
   .frs-page-wrap .head-pic-area .forum-info-wrapper:not(.single-forum-info-wrapper):has(.tn-forum-follow) > .forum-info { width: auto !important; min-width: 0; flex: 1 1 0%; }
@@ -162,6 +148,36 @@ html.tn-light-bg #tn-post-nav .back-icon { filter: brightness(0) opacity(.8); }
 }
 .pb-page-wrapper:has(#tn-post-nav) .pc-pb-box > .container > .floating-buttons { display: none !important; }
 #tn-feed-empty { padding: 48px 0; text-align: center; font-size: 14px; color: var(--cos-color-text-minor, #848691); }
+#tn-feed-tools { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; background: var(--tn-bg, var(--cos-color-bg-page, #fff)); color: var(--cos-color-text-tiny, #50525c); font-size: 13px; }
+#tn-feed-refresh { --tn-feed-accent: var(--cos-color-text-primary, #4070ff); border: 0; border-radius: 999px; padding: 6px 12px; background: color-mix(in srgb, var(--tn-feed-accent) 12%, transparent); color: var(--cos-color-text-link, #304cbf); font: inherit; font-weight: 500; cursor: pointer; }
+#tn-feed-refresh:disabled { opacity: .65; cursor: default; }
+#tn-feed-refresh:not(:disabled):hover { background: color-mix(in srgb, var(--tn-feed-accent) 20%, transparent); }
+html.darkmode:not(.tn-light-bg, .tn-dark-bg) #tn-feed-tools { background: var(--cos-color-bg-page, #121314); }
+html.darkmode:not(.tn-light-bg, .tn-dark-bg) #tn-feed-refresh { color: #a1b7ff; }
+.search-page-wrapper .tab { --tn-search-control-size: var(--tn-fab, 36px); box-sizing: border-box; align-items: center; justify-content: flex-start !important; flex-wrap: wrap; gap: 4px 8px; padding-block: 8px !important; }
+html.tn-search-back-gutter .search-page-wrapper .tab { --tn-search-row-top: 20px; padding-block-start: var(--tn-search-row-top) !important; }
+.search-page-wrapper .tab > .floating-buttons { display: contents !important; }
+.search-page-wrapper .tab > .floating-buttons > :is(.back-btn, .back-top) { flex: none; width: var(--tn-search-control-size) !important; height: var(--tn-search-control-size) !important; margin: 0 !important; background: transparent !important; }
+.search-page-wrapper .tab > .floating-buttons > .back-btn { position: static !important; }
+html.tn-search-back-gutter .search-page-wrapper .tab > .floating-buttons > .back-btn {
+  position: absolute !important;
+  inset: var(--tn-search-row-top) auto auto calc(-2px - var(--tn-search-control-size)) !important;
+}
+.search-page-wrapper .tab > .floating-buttons > .back-top {
+  position: fixed !important;
+  inset: auto auto 22px max(var(--tn-search-scroll-left, 4px), calc(var(--tn-search-tab-left, 42px) - var(--tn-fab, 36px) - 2px)) !important;
+}
+.search-page-wrapper .tab > .floating-buttons > :is(.back-btn, .back-top):hover { background: color-mix(in srgb, var(--cos-color-text, #50525c) 12%, transparent) !important; }
+.search-page-wrapper .tab > .floating-buttons :is(.back-icon, .back-top-icon) { width: 20px !important; height: 20px !important; }
+html.tn-light-bg .search-page-wrapper .tab :is(.back-icon, .back-top-icon) { filter: brightness(0) opacity(.8); }
+html.tn-dark-bg .search-page-wrapper .tab :is(.back-icon, .back-top-icon) { filter: brightness(0) invert(1); }
+.search-page-wrapper .tab .card-tab-wrapper { padding: 0 !important; }
+.search-page-wrapper .tab .card-tab { height: auto !important; margin: 0 !important; gap: clamp(4px, 1vw, 10px); }
+.search-page-wrapper .tab .card-tab .tab-item { box-sizing: border-box; min-height: var(--tn-search-control-size); margin: 0 !important; padding-inline: clamp(8px, 1.5vw, 16px) !important; border-radius: 999px; white-space: nowrap; text-decoration: none; }
+.search-page-wrapper .tab .tab-item::after { display: none !important; }
+.search-page-wrapper .tab .card-tab .tab-item:is(:hover, .active) { background: color-mix(in srgb, var(--cos-color-text-primary, #4070ff) 16%, transparent); }
+.search-page-wrapper .tab .tab-item.active { font-weight: 700; }
+:is(#tn-feed-refresh, .search-page-wrapper .tab .tab-item):focus-visible { outline: 2px solid var(--cos-color-text-primary, #4070ff); outline-offset: -2px; }
 `;
 
   function buildCss() {
@@ -171,9 +187,6 @@ html.tn-light-bg #tn-post-nav .back-icon { filter: brightness(0) opacity(.8); }
     for (const s of hideSels) {
       out.push(`:is(${s}) { display: none !important; }`);
     }
-
-    // The sidebar block never restores the forum card/banner: hiding the sidebar keeps the
-    // post column as the only in-flow content.
 
     if (b.leftNav) {
       out.push(`.pc-main-page-layout .content-container .main-content { width: 100% !important; margin-left: 0 !important; }`);
@@ -206,10 +219,6 @@ html.tn-light-bg #tn-post-nav .back-icon { filter: brightness(0) opacity(.8); }
 ${b.leftNav ? '' : `
 .pc-main-page-layout .content-container .left-content { box-sizing: border-box !important; flex: 0 0 var(--tn-nav) !important; width: var(--tn-nav) !important; }
 .pc-main-page-layout .content-container .main-content { flex: 1 1 0% !important; margin-left: 0 !important; width: auto !important; }
-/* The site slides the nav off-screen with .is-collapsed while it keeps its flex slot, then pulls the
-   content left by a hard-coded -244px. Reclaim our own nav width instead, so collapsing the nav
-   releases exactly the space it occupies and the content returns to the middle. Keying off the
-   nav's own class keeps this in step with the site transition, with no mutation-timing gap. */
 .pc-main-page-layout .content-container .left-content.is-collapsed ~ .main-content { margin-left: calc(var(--tn-nav) * -1) !important; }
 html.tn-screen-center .pc-main-page-layout .content-container .left-content.is-collapsed ~ .main-content
   :is(.home-page-wrapper > .container, .frs-page-wrap, .usercenter-page-wrapper, .pb-page-wrapper) { left: 0 !important; }
@@ -239,6 +248,7 @@ html.tn-screen-center :is(.home-page-wrapper > .container, .frs-page-wrap, .user
   padding-top: 20px !important;
   padding-inline: var(--tn-gutter) !important;
 }
+.search-page-wrapper .home-page-wrapper > .container { padding-top: 0 !important; }
 .home-page-wrapper .center-content {
   flex: 0 1 var(--tn-content) !important;
   width: var(--tn-content) !important;
@@ -356,9 +366,6 @@ html.tn-screen-center :is(.home-page-wrapper > .container, .frs-page-wrap, .user
   min-width: 0 !important;
   margin-inline: 0 !important;
 }
-/* The player sits in an unnamed wrapper the site sizes from the video's aspect ratio, so capping
-   only .art-video-player/video leaves that wrapper full width and both stay full width with it.
-   Limit the wrapper instead: it keeps the ratio and the player, video and poster shrink together. */
 .pb-page-wrapper .image-text > div:has(> .art-video-player) {
   max-width: min(100%, var(--tn-media)) !important;
 }
@@ -371,16 +378,16 @@ html.tn-screen-center :is(.home-page-wrapper > .container, .frs-page-wrap, .user
 .pb-content-wrap :is(img:not(.emoji-img), video) { max-width: 100% !important; height: auto; }
 
 .frs-page-wrap .floating-buttons,
-.home-page-wrapper .floating-buttons,
+.home-page-wrapper:where(:not(.search-page-wrapper *)) .floating-buttons,
 .pc-pb-box > .container .floating-buttons {
   left: 2px !important;
   width: var(--tn-fab) !important;
 }
-:is(.frs-page-wrap, .home-page-wrapper, .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top) {
+:is(.frs-page-wrap, .home-page-wrapper:where(:not(.search-page-wrapper *)), .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top) {
   width: var(--tn-fab) !important;
   height: var(--tn-fab) !important;
 }
-:is(.frs-page-wrap, .home-page-wrapper, .pc-pb-box > .container) .floating-buttons :is(.back-icon, .icon, .icon-back-top, .back-top-icon) {
+:is(.frs-page-wrap, .home-page-wrapper:where(:not(.search-page-wrapper *)), .pc-pb-box > .container) .floating-buttons :is(.back-icon, .icon, .icon-back-top, .back-top-icon) {
   width: 70% !important;
   height: 70% !important;
 }
@@ -392,7 +399,7 @@ html.tn-screen-center :is(.home-page-wrapper > .container, .frs-page-wrap, .user
   width: var(--tn-fab) !important;
   height: var(--tn-fab) !important;
 }
-:is(.frs-page-wrap, .home-page-wrapper, .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top),
+:is(.frs-page-wrap, .home-page-wrapper:where(:not(.search-page-wrapper *)), .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top),
 .usercenter-page-wrapper .router-back-wrapper :is(.router-back, .back-top) {
   background: transparent !important;
   box-shadow: none !important;
@@ -400,11 +407,11 @@ html.tn-screen-center :is(.home-page-wrapper > .container, .frs-page-wrap, .user
   border-radius: 50% !important;
   transition: background-color .15s ease;
 }
-:is(.frs-page-wrap, .home-page-wrapper, .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top):hover,
+:is(.frs-page-wrap, .home-page-wrapper:where(:not(.search-page-wrapper *)), .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top):hover,
 .usercenter-page-wrapper .router-back-wrapper :is(.router-back, .back-top):hover {
   background: rgba(0, 0, 0, .07) !important;
 }
-html.tn-dark-bg :is(.frs-page-wrap, .home-page-wrapper, .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top):hover,
+html.tn-dark-bg :is(.frs-page-wrap, .home-page-wrapper:where(:not(.search-page-wrapper *)), .pc-pb-box > .container) .floating-buttons :is(.back-btn, .back-top):hover,
 html.tn-dark-bg .usercenter-page-wrapper .router-back-wrapper :is(.router-back, .back-top):hover {
   background: rgba(255, 255, 255, .16) !important;
 }
@@ -413,13 +420,13 @@ html.tn-dark-bg .usercenter-page-wrapper .router-back-wrapper :is(.router-back, 
   width: 70% !important;
   height: 70% !important;
 }
-html.tn-home-back .home-page-wrapper .floating-buttons {
+html.tn-home-back .home-page-wrapper:where(:not(.search-page-wrapper *)) .floating-buttons {
   position: fixed !important;
   top: auto !important;
   bottom: 22px !important;
   left: var(--tn-home-back-left) !important;
 }
-html.tn-home-back .home-page-wrapper .floating-buttons .back-top {
+html.tn-home-back .home-page-wrapper:where(:not(.search-page-wrapper *)) .floating-buttons .back-top {
   position: static !important;
   top: auto !important;
 }
@@ -469,9 +476,16 @@ html, body, .pc-main-page-layout, .content-container, .main-content,
 .center-content section, .thread-container section, .usercenter-content-wrapper section,
 .right-nav-bar, .right-nav-wrapper, .right-area-wrapper, .frs-right-sidebar, .frs-sidebar,
 .right-nav-bar section, .right-area-wrapper section, .frs-sidebar section,
-.qrcode-login-card, .hot-topic-wrapper, .bar-wrap, .forum-card-wrapper {
+.qrcode-login-card, .hot-topic-wrapper, .bar-wrap, .forum-card-wrapper,
+.search-page-wrapper :is(.tab, .search-tab-content, .fuzzy-user-card-list, .usercard-component),
+.top-nav-bar .search-list {
   background-color: var(--tn-bg) !important;
 }
+.search-page-wrapper :is(.tab .tab-item, .user-wrap .name-wrap),
+.top-nav-bar .search-mid .search-box { color: var(--cos-color-text) !important; }
+.search-page-wrapper .tab .tab-item.active { color: var(--cos-color-text-link) !important; }
+.search-page-wrapper .user-wrap :is(.user-info-wrap, .tieba-id > span, .relevant-user),
+.top-nav-bar .search-mid .search-box::placeholder { color: var(--cos-color-text-tiny) !important; }
 html.tn-dark-bg :is(.head-name, .user-name, .author-name) { color: hsla(0,0%,100%,.8) !important; }
 html.tn-light-bg :is(.head-name, .user-name, .author-name) { color: #000311 !important; }
 html.tn-dark-bg body {
@@ -525,9 +539,10 @@ html.tn-light-bg body {
     '.pb-page-wrapper', '.pc-pb-box', '.pc-pb-box > .container', '.pb-page-wrapper > .container',
     '.usercenter-page-wrapper', '.user-information-wrapper', '.usercenter-content-wrapper',
     '.usercenter-content-wrapper > .right-nav-bar', '.tab-content-wrapper', '.thread-list-wrapper',
+    '.search-page-wrapper', '.search-page-wrapper .tab', '.search-tab-content', '.user-wrap',
   ].join(',');
   const PROTECT = LAYOUT + ',.top-nav-bar,.head-pic-area,.sticky-area,.pb-content-wrap,.pb-comment-item,.pb-title-wrap,.pc-pb-title,.pc-pb-reply-top';
-  const USER_TEXT = '.pb-rich-text,.pb-text-wrapper,.pb-lzl-item,.thread-title,.thread-content,.pb-title,.rule-content,.intro-content,.user-intro,.user-information-wrapper,[contenteditable],#tn-root';
+  const USER_TEXT = '.pb-rich-text,.pb-text-wrapper,.pb-lzl-item,.thread-title,.thread-content,.pb-title,.rule-content,.intro-content,.user-intro,.user-information-wrapper,.search-page-wrapper .usercard-component,[contenteditable],#tn-root';
   const LIST_ITEM = '.thread-card-wrapper,.virtual-list-item,.pb-comment-item';
   const STATE_CLS = /^(active|avtive|hover|focus|selected|show|open|is-|has-|sf-|tn-)/;
 
@@ -565,12 +580,8 @@ html.tn-light-bg body {
   }
 
   let kwSet = new Set();
-  // Sections and the title elements that caused them to be hidden. One section can be labelled by
-  // several titles and a title can be replaced while its section is reused, so track both sides.
   let titleOwner = new WeakMap();
   let sectionTitles = new WeakMap();
-  // Remember each text node's last scanned data instead of just marking it as seen: the site
-  // recycles text nodes, so a node seen once must still be rescanned when its text changes.
   let seenText = new WeakMap();
   function resetKeywords() {
     kwSet = new Set(cfg.keywords.map(norm).filter(Boolean));
@@ -580,17 +591,12 @@ html.tn-light-bg body {
     document.querySelectorAll('[data-tn-hide^="标题"]').forEach((e) => e.removeAttribute('data-tn-hide'));
   }
 
-  // A keyword can label a section through a text node, an <img alt/title>, or a title element that
-  // is itself the section. Read the text the same way the scan does, otherwise an image title always
-  // looks keyword-free and its section would be revealed and re-hidden on every pass.
   function titleText(el) {
     if (!el) return '';
     return el.tagName === 'IMG' ? (el.alt || el.title || '') : (el.textContent || '');
   }
   const isKeywordTitle = (el) => kwSet.has(norm(titleText(el)));
 
-  // Remember which section an element hides, so a later text change can be recognised and reverted.
-  // The owner is recorded even when the title element is the section itself.
   function trackTitle(el, sec) {
     titleOwner.set(el, sec);
     let titles = sectionTitles.get(sec);
@@ -599,12 +605,7 @@ html.tn-light-bg body {
   }
 
   function hideByTitle(el, kw) {
-    // Protected user content (post body, comments, intro) is never hidden, even when it matches.
     if (!el || el.closest(USER_TEXT)) return false;
-    // Every hit is collected before any hide is applied, so a second keyword title can already sit
-    // inside a section this same pass hid. Record it on that section instead of dropping it: its
-    // text is already marked as scanned, so without an owner it could never be re-evaluated and the
-    // block would be revealed even though this title still matches.
     const hiddenSec = el.closest('[data-tn-hide]');
     if (hiddenSec) {
       if ((hiddenSec.getAttribute('data-tn-hide') || '').startsWith('标题:')) trackTitle(el, hiddenSec);
@@ -619,10 +620,6 @@ html.tn-light-bg body {
     return !alreadyHidden;
   }
 
-  // Revert a hide whose title no longer matches. The title element may have been replaced (the old
-  // node is gone while the section lives on), so decide per section from every recorded title: the
-  // section stays hidden while any recorded title still carries a keyword. That keeps a block with
-  // several keyword titles hidden instead of flapping between hide and reveal.
   function revealStaleTitles() {
     let changed = false;
     for (const sec of document.querySelectorAll('[data-tn-hide]')) {
@@ -631,8 +628,6 @@ html.tn-light-bg body {
       let stillLabelled = false;
       if (titles) {
         for (const el of [...titles]) {
-          // A tracked title can be moved to another section; only one that still belongs to this
-          // section keeps it hidden, otherwise the old title would pin this section forever.
           if (el.isConnected && (sec === el || sec.contains(el)) && isKeywordTitle(el)) { stillLabelled = true; continue; }
           titles.delete(el);
           if (titleOwner.get(el) === sec) titleOwner.delete(el);
@@ -674,9 +669,6 @@ html.tn-light-bg body {
     for (const [el, kw] of hits) {
       if (hideByTitle(el, kw)) changed = true;
     }
-    // Only a real hide/reveal moves geometry, so only then does the layout need another pass. A hit
-    // that user-text protection rejected changes nothing: rescheduling on it would re-arm the timer
-    // forever on an idle page.
     return changed;
   }
 
@@ -685,10 +677,6 @@ html.tn-light-bg body {
     if (!timer) timer = setTimeout(flush, 150);
   }
 
-  // The site collapses/expands the nav by flipping classes inside the layout and animating a CSS
-  // transition. The final frame emits no mutation of its own, so a pass taken while the transition
-  // still runs would keep an intermediate position. Only the nav's own class flips arm this, and it
-  // re-measures until the nav has stopped moving.
   const NAV_ANIM = '.left-content.is-animating, .main-content.is-animating';
   let settleTimer = 0;
   let settleDeadline = 0;
@@ -699,9 +687,6 @@ html.tn-light-bg body {
     const r = nav.getBoundingClientRect();
     return `${Math.round(r.left)},${Math.round(r.width)}`;
   }
-  // True only for class flips on the nav elements themselves. Matching ancestors instead would treat
-  // every video-player or feed class change inside the content column as a nav animation and keep
-  // re-arming settle passes while media plays.
   function isNavClassChange(target) {
     if (!target || target.nodeType !== 1 || !target.matches) return false;
     return target.matches('.left-content, .main-content, .collapse-btn');
@@ -721,8 +706,6 @@ html.tn-light-bg body {
   function scheduleSettle() {
     if (settleTimer) clearTimeout(settleTimer);
     settleDeadline = Date.now() + 4000;
-    // Snapshot geometry when motion starts so the first look can tell whether the nav is still
-    // travelling instead of treating "unchanged since this look" as settled.
     lastNavGeom = navGeom();
     settleTimer = setTimeout(waitStable, 120);
   }
@@ -755,10 +738,14 @@ html.tn-light-bg body {
     return b.forum_is_liked_mock === false || b.forum_is_liked_mock === 0;
   };
   const sameList = (a, b) => a.length === b.length && a.every((item, i) => item === b[i]);
-  let feedState = { vm: null, master: [], seen: new Set(), filtered: false, mode: '', loads: 0, last: 0, stall: 0, pending: null, unwatch: null };
+  const HOME_FEED = '.home-page-wrapper:not(.search-page-wrapper *)';
+  const newFeedState = (vm) => ({ vm, master: [], seen: new Set(), filtered: false, mode: cfg.feedMode, loads: 0, last: 0, stall: 0, pending: null, unwatch: [], refresh: null, refreshFailed: false });
+  let feedState = newFeedState(null);
 
   function feedVm() {
-    let vm = document.querySelector('.home-page-wrapper .thread-container')?.__vue__;
+    const home = document.querySelector(HOME_FEED);
+    if (Array.isArray(home?.__vue__?.feedList)) return home.__vue__;
+    let vm = home?.querySelector('.thread-container')?.__vue__;
     for (let i = 0; vm && i < 6; i++, vm = vm.$parent) {
       if (Array.isArray(vm.feedList)) return vm;
     }
@@ -767,17 +754,29 @@ html.tn-light-bg body {
 
   function syncFeedFilter() {
     const vm = feedVm();
-    if (!vm) return null;
     if (feedState.vm !== vm) {
-      if (feedState.unwatch) {
-        try { feedState.unwatch(); } catch { /* component already torn down */ }
+      for (const unwatch of feedState.unwatch) {
+        try { unwatch(); } catch {}
       }
-      feedState = { vm, master: [], seen: new Set(), filtered: false, mode: cfg.feedMode, loads: 0, last: 0, stall: 0, pending: null, unwatch: null };
-      if (typeof vm.$watch === 'function') {
+      feedState = newFeedState(vm);
+      if (typeof vm?.$watch === 'function') {
         try {
-          feedState.unwatch = vm.$watch('feedList', () => { syncFeedFilter(); }, { deep: false });
-        } catch { /* ignore */ }
+          feedState.unwatch.push(vm.$watch('feedList', () => { syncFeedFilter(); }));
+          feedState.unwatch.push(vm.$watch(() => `${vm.initLoading},${vm.loadMoreLoading}`, schedule));
+        } catch {}
       }
+    }
+    if (!vm) return null;
+    const refresh = feedState.refresh;
+    if (refresh) {
+      if (refresh.invoking || vm.initLoading) return vm;
+      feedState.refresh = null;
+      feedState.refreshFailed = refresh.failed || !!vm.initError;
+      if (!feedState.refreshFailed && vm.feedList !== refresh.list) {
+        feedState.filtered = false;
+        feedState.mode = '';
+      }
+      schedule();
     }
     if (feedState.mode !== cfg.feedMode) {
       feedState.mode = cfg.feedMode;
@@ -815,15 +814,13 @@ html.tn-light-bg body {
       feedRetryTimer = 0;
       const vm = syncFeedFilter();
       syncFeedLoad(vm);
-      // The retry loop is the only code that runs when the page itself stops mutating, so it
-      // must also finish the empty-state check after it gives up loading.
       syncFeedEmpty(vm);
     }, FEED_RETRY_MS);
   }
 
   function syncFeedLoad(vm) {
     const filtering = cfg.feedMode === 'follow' || cfg.feedMode === 'recommended';
-    if (!vm || !filtering) {
+    if (!vm || !filtering || vm.initError || feedState.refresh) {
       clearTimeout(feedRetryTimer);
       feedRetryTimer = 0;
       feedState.loads = 0;
@@ -831,7 +828,6 @@ html.tn-light-bg body {
       feedState.pending = null;
       return;
     }
-    // A finished load that added no matching item means the next batch is unlikely to help.
     if (feedState.pending != null && !vm.loadMoreLoading && !vm.initLoading) {
       const len = Array.isArray(vm.feedList) ? vm.feedList.length : 0;
       if (len > feedState.pending) feedState.stall = 0;
@@ -864,18 +860,59 @@ html.tn-light-bg body {
     feedState.loads++;
     feedState.last = now;
     feedState.pending = vm.feedList.length;
-    try { vm.loadMore(); } catch { /* site internals changed */ }
+    try { vm.loadMore(); } catch { }
     queueFeedRetry();
   }
 
+  async function refreshFeed() {
+    const vm = feedVm();
+    if (!vm || vm !== feedState.vm || typeof vm.handleReload !== 'function'
+      || feedState.refresh || vm.initLoading || vm.loadMoreLoading) return;
+    const refresh = { list: vm.feedList, invoking: true, failed: false };
+    feedState.refresh = refresh;
+    feedState.refreshFailed = false;
+    syncFeedRefresh(vm);
+    try {
+      await vm.handleReload();
+    } catch {
+      refresh.failed = true;
+    } finally {
+      refresh.invoking = false;
+      schedule();
+    }
+  }
+
+  function syncFeedRefresh(vm) {
+    const home = document.querySelector(HOME_FEED);
+    const host = home?.querySelector('.center-content') || home?.querySelector(':scope > .container');
+    let tools = document.getElementById('tn-feed-tools');
+    if (!host || typeof vm?.handleReload !== 'function') {
+      tools?.remove();
+      return;
+    }
+    if (!tools) {
+      tools = document.createElement('div');
+      tools.id = 'tn-feed-tools';
+      tools.innerHTML = '<button type="button" id="tn-feed-refresh">刷新帖子</button><span role="status"></span>';
+      tools.firstElementChild.addEventListener('click', refreshFeed);
+    }
+    if (tools.parentElement !== host) host.prepend(tools);
+    const [btn, status] = tools.children;
+    const refreshing = !!feedState.refresh;
+    const disabled = refreshing || !!vm.initLoading || !!vm.loadMoreLoading;
+    if (btn.disabled !== disabled) btn.disabled = disabled;
+    const text = refreshing ? '正在刷新…' : feedState.refreshFailed ? '刷新失败，请重试' : '贴吧默认排序 · 非按发帖时间';
+    if (status.textContent !== text) status.textContent = text;
+  }
+
   function syncFeedEmpty(vm) {
-    const host = document.querySelector('.home-page-wrapper .center-content');
+    const host = document.querySelector(`${HOME_FEED} .center-content`);
     const old = document.getElementById('tn-feed-empty');
     const filtering = cfg.feedMode === 'follow' || cfg.feedMode === 'recommended';
     const list = vm && Array.isArray(vm.feedList) ? vm.feedList : [];
     const stalled = !!vm && (feedState.stall >= FEED_STALL_LIMIT || feedState.loads >= FEED_MAX_LOADS
       || vm.hasMore === false || !!vm.feedLoadMoreError);
-    const show = !!host && !!vm && filtering && !list.length && stalled && !vm.loadMoreLoading && !vm.initLoading;
+    const show = !!host && !!vm && filtering && !list.length && stalled && !vm.loadMoreLoading && !vm.initLoading && !feedState.refresh;
     if (!show) {
       if (old) old.remove();
       return;
@@ -958,7 +995,7 @@ html.tn-light-bg body {
   }
   function syncHomeBack() {
     const root = document.documentElement;
-    const wrap = document.querySelector('.home-page-wrapper');
+    const wrap = document.querySelector(HOME_FEED);
     const strip = wrap?.querySelector('.floating-buttons');
     const content = wrap?.querySelector('.center-content');
     const btn = strip?.querySelector('.back-top');
@@ -972,19 +1009,34 @@ html.tn-light-bg body {
     if (root.style.getPropertyValue('--tn-home-back-left') !== target) root.style.setProperty('--tn-home-back-left', target);
     if (!root.classList.contains('tn-home-back')) root.classList.add('tn-home-back');
   }
+  function syncSearchNav() {
+    const root = document.documentElement;
+    const style = root.style;
+    const scroller = document.querySelector('.search-page-wrapper .home-page-wrapper > .container');
+    const tab = scroller?.querySelector('.tab:has(> .floating-buttons)');
+    if (!tab || !tab.getClientRects().length) {
+      root.classList.remove('tn-search-back-gutter');
+      style.removeProperty('--tn-search-tab-left');
+      style.removeProperty('--tn-search-scroll-left');
+      return;
+    }
+    const tabX = tab.getBoundingClientRect().left;
+    const gutterStart = Math.max(4, scroller.getBoundingClientRect().left + 2);
+    const backWidth = tab.querySelector('.floating-buttons > .back-btn')?.offsetWidth || 0;
+    root.classList.toggle('tn-search-back-gutter', backWidth > 0 && tabX - gutterStart >= backWidth + 2);
+    const tabLeft = `${Math.round(tabX)}px`;
+    const scrollLeft = `${Math.round(gutterStart)}px`;
+    if (style.getPropertyValue('--tn-search-tab-left') !== tabLeft) style.setProperty('--tn-search-tab-left', tabLeft);
+    if (style.getPropertyValue('--tn-search-scroll-left') !== scrollLeft) style.setProperty('--tn-search-scroll-left', scrollLeft);
+  }
   let postNavResize;
   let postNavBox;
-  // Shared by the custom post nav and the site's own post floating back button: the current forum
-  // list URL, validated (same origin, /f, non-empty kw). Only when the native link is missing does
-  // it fall back to the search bar's forum name tag.
   function getPostForumUrl(frame) {
     const link = frame.querySelector('.enter-forum-wrapper a.forum-info-left');
     try {
       const url = new URL(link?.getAttribute('href') || '', location.href);
       if (link && url.origin === location.origin && url.pathname === '/f' && url.searchParams.get('kw')) return url.href;
-    } catch { /* wait for the site's forum data */ }
-    // Below the site's sidebar breakpoint the entire native forum card is unmounted. The search bar
-    // still shows the current forum; its dedicated name node excludes the 吧 suffix.
+    } catch { }
     if (!link) {
       const name = document.querySelector('.top-nav-bar .frs-search-tag .forum-name-main')?.textContent.trim();
       if (name) return `${location.origin}/f?kw=${encodeURIComponent(name)}`;
@@ -1012,15 +1064,11 @@ html.tn-light-bg body {
       postNavResize.observe(content);
       postNavBox = box;
     }
-    // Use the site's explicit current-forum link, not referrer/history (which may be another
-    // post, search, or an external page). Validate it before exposing a navigation target.
     const forumUrl = getPostForumUrl(frame);
     if (!nav) {
       nav = document.createElement('nav');
       nav.id = 'tn-post-nav';
       nav.setAttribute('aria-label', '帖子导航');
-      // Same markup as the site's own floating-buttons: .back-icon/#back_arrow_dark and
-      // .back-top-icon/#back_top, so sizing and theming come from the existing rules.
       nav.innerHTML = `<a class="back-btn tn-post-back" aria-label="返回本吧帖子列表" title="返回本吧帖子列表"><svg class="back-icon" aria-hidden="true"><use xlink:href="#back_arrow_dark"></use></svg></a><button type="button" class="tn-post-top back-top" aria-label="回到顶部" title="回到顶部"><svg class="back-top-icon" aria-hidden="true"><use xlink:href="#back_top"></use></svg></button>`;
       nav.querySelector('button').addEventListener('click', () => {
         const target = document.querySelector('.pb-page-wrapper .pc-pb-box');
@@ -1044,22 +1092,14 @@ html.tn-light-bg body {
     const left = Math.max(2, Math.round(content.getBoundingClientRect().left - fab - 2));
     const value = `${left}px`;
     if (nav.style.getPropertyValue('--tn-post-nav-left') !== value) nav.style.setProperty('--tn-post-nav-left', value);
-    // Anchor both buttons to the live scrollport: 20px below its top, and calc(100vh - 115px)
-    // inside it for back-to-top, matching the site's sticky offsets instead of stacking them.
     const boxTop = box.getBoundingClientRect().top;
     const top = `${Math.round(boxTop + 20)}px`;
     if (nav.style.getPropertyValue('--tn-post-top') !== top) nav.style.setProperty('--tn-post-top', top);
-    // The post page's own CSS anchors .back-top at calc(100vh - 115px) inside its scrollport
-    // (the forum page uses 114px), so this nav follows the post page's offset.
     const lower = `${Math.round(boxTop + window.innerHeight - 115)}px`;
     if (nav.style.getPropertyValue('--tn-post-lower') !== lower) nav.style.setProperty('--tn-post-lower', lower);
   }
-  // The post body scrolls inside .pc-pb-box, not the window, so the site's own back-to-top never
-  // appears. Watch both scrollers and hide the button again the instant the top is reached.
   let postScrollAbort;
   let postScrollBox;
-  // Scroll feedback must be immediate and cheap: toggling one attribute here beats scheduling a
-  // whole layout pass, which would also re-enter the MutationObserver on every scroll tick.
   function updatePostTopVisibility() {
     const box = postScrollBox;
     const btn = document.querySelector('#tn-post-nav .back-top');
@@ -1086,11 +1126,6 @@ html.tn-light-bg body {
     }
     updatePostTopVisibility();
   }
-  // Forum-page follow toggle: an independent button placed directly in .forum-operate, before the
-  // native follow/sign control. It reuses the native button classes and scoped data-v-* attributes
-  // by copying only static attributes, so the site's own TButton styling applies without cloning
-  // Vue handlers. Unfollowed: the native follow button is hidden and click is forwarded to it;
-  // followed: the native cancel-confirm dialog is opened through the BarIntro VM.
   function isFollowVM(vm) {
     return !!vm && typeof vm === 'object' && typeof vm.isFollowedFrs === 'boolean'
       && typeof vm.handleOpenCancelDialog === 'function' && typeof vm.handleFollowAndSign === 'function';
@@ -1115,9 +1150,6 @@ html.tn-light-bg body {
     return null;
   }
   const followButtons = [];
-  // Identity classes must not survive on the copy: the next pass looks up the native control by
-  // `.follow-sign`, and a clone carrying it would be selected instead, so a proxy click could
-  // recurse into itself and the native button could be hidden by mistake.
   const FOLLOW_DROP = /^(id|href|aria-.*|ref|ref_.*|track|track-.*|data-track.*|data-v-.*-ref)$/;
   const FOLLOW_KEYS = ['follow-sign', 'follow-sign-bottom-mode', 'popover__reference'];
   function makeFollowButton(native) {
@@ -1151,10 +1183,6 @@ html.tn-light-bg body {
     });
     return btn;
   }
-  // The identity classes also carry the site's own sizing rules, which cannot be copied with the
-  // class. Mirror its computed rules even while the sticky header is hidden: getClientRects() is
-  // empty there, but the site's min-width/height/padding still resolve. Both native modes use
-  // max-content width, allowing the longer cancel label to fit without stretching to 100%.
   const FOLLOW_SIZE = ['min-width', 'height', 'box-sizing', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
   function syncFollowSize(btn, native, followed) {
     const cs = getComputedStyle(native);
@@ -1171,8 +1199,6 @@ html.tn-light-bg body {
     for (const op of ops) {
       const native = op.querySelector('.follow-sign');
       if (!native || native.closest('.tn-forum-follow')) continue;
-      // The native control usually sits inside a popover reference wrapper, not directly in
-      // .forum-operate, so walk up to the direct child and insert the toggle before that wrapper.
       let holder = native;
       while (holder.parentElement && holder.parentElement !== op) holder = holder.parentElement;
       if (holder.parentElement !== op) continue;
@@ -1183,8 +1209,6 @@ html.tn-light-bg body {
         btn = makeFollowButton(native);
         followButtons.push(btn);
       }
-      // Only move the button when it is not already immediately before the native control; a
-      // repeated insertBefore would be a real childList mutation and restart the whole pass.
       if (btn.parentNode !== op || btn.nextSibling !== holder) op.insertBefore(btn, holder);
       live.add(btn);
       const followed = vm ? vm.isFollowedFrs : false;
@@ -1201,7 +1225,6 @@ html.tn-light-bg body {
       btn._tnFollow = { vm, native };
       syncFollowSize(btn, native, followed);
       native.classList.toggle('tn-hide-native-sign', !!vm && !followed);
-      // A VM-less button stays inert and is reported through disabled + title above.
       if (btn.hidden !== disabled) btn.hidden = disabled;
     }
     for (let i = followButtons.length - 1; i >= 0; i--) {
@@ -1233,11 +1256,13 @@ html.tn-light-bg body {
     const feed = syncFeedFilter();
     syncFeedLoad(feed);
     syncFeedEmpty(feed);
+    syncFeedRefresh(feed);
     syncScreenCenter();
     syncTopNav();
     syncCenteredHeaders();
     syncUserBack();
     syncHomeBack();
+    syncSearchNav();
     syncPostNav();
     syncFrsFollow();
     syncReplyBar();
@@ -1252,8 +1277,6 @@ html.tn-light-bg body {
     resetKeywords();
     const root = document.documentElement;
     new MutationObserver(schedule).observe(root, { childList: true, subtree: true, characterData: true });
-    // The nav toggle only flips classes on descendants of <html>, so observe class changes on the
-    // whole subtree and finish the layout pass after the accompanying transition ends.
     const classWatch = new MutationObserver((records) => {
       let navClass = false;
       for (const rec of records) {
@@ -1266,10 +1289,6 @@ html.tn-light-bg body {
       if (navClass) scheduleSettle();
     });
     classWatch.observe(root, { attributes: true, attributeFilter: ['class'], subtree: true });
-    // A recommendation title is often an <img alt/title>, which carries no text at all: without an
-    // alt/title watch, swapping that wording would never reach scanKeywords. IMG is the only element
-    // whose alt/title is read as a title, so the filter stays narrow and, because the script itself
-    // never writes alt/title, this observer cannot drive its own loop.
     const titleWatch = new MutationObserver((records) => {
       for (const rec of records) {
         if (rec.target.tagName === 'IMG' && rec.target !== root) return schedule();
@@ -1285,7 +1304,6 @@ html.tn-light-bg body {
   if (document.documentElement) {
     boot();
   } else {
-    // document-start can run before <html> exists; boot once the root is available.
     function whenRoot() {
       if (!document.documentElement) return;
       rootWatch.disconnect();
@@ -1295,7 +1313,7 @@ html.tn-light-bg body {
     const rootWatch = new MutationObserver(whenRoot);
     try {
       rootWatch.observe(document, { childList: true, subtree: true });
-    } catch { /* fall back to readystatechange */ }
+    } catch { }
     document.addEventListener('readystatechange', whenRoot);
   }
 
@@ -1305,15 +1323,9 @@ html.tn-light-bg body {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.back-btn');
     if (!btn || btn.closest('#tn-root')) {
-      // The nav collapse toggle only flips classes on its own subtree; re-check layout after the
-      // site's handler runs so the centred/offset state keeps up with it.
       if (e.target.closest('.collapse-btn')) schedule();
       return;
     }
-    // The custom post nav is a real anchor: refresh its target from the current frame right now, so
-    // a cross-forum SPA switch cannot send the click to the previous forum while the href observer
-    // is still waiting for its 150 ms pass. Then let the browser do a normal navigation or
-    // ctrl/middle-click, instead of forcing a location change that would break new-tab semantics.
     if (btn.closest('#tn-post-nav')) {
       const frame = btn.closest('.pb-page-wrapper');
       const url = frame ? getPostForumUrl(frame) : '';
@@ -1324,16 +1336,11 @@ html.tn-light-bg body {
       }
       return;
     }
-    // Only the two native navigation controls are intercepted. Dialogs, post bodies and other
-    // elements that happen to reuse .back-btn keep the site's own behaviour, as does the profile
-    // page's .router-back.
     const frs = btn.matches('.frs-page-wrap .frs-page-container > .floating-buttons > .back-btn');
     const pb = btn.matches('.pb-page-wrapper .pc-pb-box > .container > .floating-buttons > .back-btn');
     if (!frs && !pb) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    // The forum list is the destination in both cases; never go back to a previously visited post.
-    // A relative path keeps the navigation on the site.
     const forumUrl = pb ? getPostForumUrl(btn.closest('.pb-page-wrapper')) : '';
     let dest = '/';
     if (forumUrl) {
@@ -1342,7 +1349,7 @@ html.tn-light-bg body {
         if (url.origin === location.origin && url.pathname === '/f' && url.searchParams.get('kw')) {
           dest = `/f${url.search}`;
         }
-      } catch { /* keep the home page */ }
+      } catch { }
     }
     location.assign(dest);
   }, true);
@@ -1449,8 +1456,6 @@ html.tn-light-bg body {
     closePanel();
     resetKeywords();
     flush();
-    // Stylesheet replacement can settle after the synchronous pass, even when the native post
-    // column keeps its width. Reuse the bounded final layout pass for navigation positioning.
     scheduleSettle();
   }
 
