@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         贴吧清爽宽屏 Tieba Neat
 // @namespace    tieba-neat
-// @version      0.6.15
+// @version      0.6.16
 // @description  仅适用于新版贴吧桌面布局：宽屏居中、统一背景与文字配色，隐藏广告和推荐栏目，可切换首页关注 / 推荐
 // @author       mykonakona
 // @match        *://tieba.baidu.com/*
@@ -148,7 +148,7 @@ html.tn-light-bg #tn-post-nav .back-icon { filter: brightness(0) opacity(.8); }
 }
 .pb-page-wrapper:has(#tn-post-nav) .pc-pb-box > .container > .floating-buttons { display: none !important; }
 #tn-feed-empty { padding: 48px 0; text-align: center; font-size: 14px; color: var(--cos-color-text-minor, #848691); }
-#tn-feed-tools { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; background: var(--tn-bg, var(--cos-color-bg-page, #fff)); color: var(--cos-color-text-tiny, #50525c); font-size: 13px; }
+#tn-feed-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; background: var(--tn-bg, var(--cos-color-bg-page, #fff)); color: var(--cos-color-text-tiny, #50525c); font-size: 13px; }
 #tn-feed-refresh { --tn-feed-accent: var(--cos-color-text-primary, #4070ff); border: 0; border-radius: 999px; padding: 6px 12px; background: color-mix(in srgb, var(--tn-feed-accent) 12%, transparent); color: var(--cos-color-text-link, #304cbf); font: inherit; font-weight: 500; cursor: pointer; }
 #tn-feed-refresh:disabled { opacity: .65; cursor: default; }
 #tn-feed-refresh:not(:disabled):hover { background: color-mix(in srgb, var(--tn-feed-accent) 20%, transparent); }

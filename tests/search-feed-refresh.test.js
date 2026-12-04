@@ -49,7 +49,9 @@ test('home refresh accepts a replacement batch in site order and keeps the confi
   t.after(() => env.window.close());
   env.flush();
   const btn = env.doc.querySelector('#tn-feed-refresh');
-  assert.equal(btn.closest('.center-content').firstElementChild.id, 'tn-feed-tools');
+  const tools = btn.closest('.center-content').firstElementChild;
+  assert.equal(tools.id, 'tn-feed-tools');
+  assert.equal(env.window.getComputedStyle(tools).position || 'static', 'static');
   assert.deepEqual(Array.from(vm.feedList, x => x.id), [1]);
 
   vm.loadMoreLoading = true;
